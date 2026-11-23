@@ -43,10 +43,14 @@ def spawn_camera_nodes(context, *args, **kwargs):
             launch_arguments=[('enable_d2c_viewer', 'True')]
         )
     elif camera_mode_.startswith('usb'):
-        camera_launch = IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(os.path.join(usbcam_launch_dir, 'demo.launch.py')),
-            launch_arguments={'video_device': '/dev/RgbCam'}.items()
-        )
+    camera_launch = IncludeLaunchDescription(
+        PythonLaunchDescriptionSource(os.path.join(usbcam_launch_dir, 'demo.launch.py')),
+        launch_arguments={
+            'video_device': '/dev/RgbCam',
+            'params_file': os.path.join(
+                get_package_share_directory('bringup'), 'config', 'camera_params.yaml'),
+        }.items()
+    )
 
     actions = []
     actions.append(camera_launch)
