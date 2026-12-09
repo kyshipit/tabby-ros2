@@ -4,7 +4,7 @@
   <name>robot_eai</name>
   <version>0.1.0</version>
   <description>EAI edge AI bot on RK3588 with ROS2 integration — YOLO/SCRFD detection, LLM chat, TTS voice.</description>
-  <maintainer email="user@example.com">user</maintainer>
+  <maintainer email="kyshipit@outlook.com">kyshipit</maintainer>
   <license>MIT</license>
 
   <buildtool_depend>ament_cmake</buildtool_depend>

@@ -855,12 +855,23 @@ turn_on_robot::~turn_on_robot()
   Send_Data.tx[1] = 0;  
   Send_Data.tx[2] = 0; 
 
-
+  /*
   Send_Data.tx[3]=((short)(1.5707*1000))>>8;
   Send_Data.tx[4]=(short)(1.5707*1000);
 
   Send_Data.tx[5]=((short)(0.3917*1000))>>8;
   Send_Data.tx[6]=(short)(0.3917*1000);
+  */
+
+  // 1.5707*1000 = 1570
+  short val1 = static_cast<short>(1.5707 * 1000);
+  Send_Data.tx[3] = static_cast<uint8_t>(val1 >> 8);
+  Send_Data.tx[4] = static_cast<uint8_t>(val1 & 0xFF);
+
+  // 0.3917*1000 = 391
+  short val2 = static_cast<short>(0.3917 * 1000);
+  Send_Data.tx[5] = static_cast<uint8_t>(val2 >> 8);
+  Send_Data.tx[6] = static_cast<uint8_t>(val2 & 0xFF);
  
   //The target velocity of the Z-axis of the robot //机器人Z轴的目标角速度 
   Send_Data.tx[7] = 0;    
