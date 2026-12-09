@@ -9,10 +9,10 @@ if(NOT CMAKE_CXX_STANDARD)
 endif()
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 
-# 编译警告（与 bringup 一致）
-if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
-  add_compile_options(-Wall -Wextra -Wpedantic)
-endif()
+# 编译警告
+#if(CMAKE_COMPILER_IS_GNUCXX OR CMAKE_CXX_COMPILER_ID MATCHES "Clang")
+#  add_compile_options(-Wall -Wextra -Wpedantic)
+#endif()
 
 # 目标平台（保留 robot_eai 特有逻辑）
 if(NOT DEFINED TARGET_SOC)
@@ -97,10 +97,14 @@ set(robot_eai_SRC
 add_executable(robot_eai_app ${robot_eai_SRC})
 target_link_options(robot_eai_app PRIVATE -no-pie)
 
-# 原 toolchain 文件里的编译选项，板端继续保留
+# ✅ -rdynamic 移到链接选项
+target_link_options(robot_eai_app PRIVATE -rdynamic)
+
+# ✅ 编译选项只留真正编译期的
 target_compile_options(robot_eai_app PRIVATE
-  -funwind-tables -rdynamic
+  -funwind-tables
   -Wno-write-strings -Wno-return-type)
+
 target_compile_options(robot_eai_app PRIVATE
   $<$<CONFIG:Debug>:-g;-O0;-ggdb;-gdwarf>)
 
