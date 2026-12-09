@@ -49,25 +49,27 @@ static void dump_input_dynamic_range(const char* model_tag, rknn_input_range *dy
 // 调试打印单个 tensor 的维度与量化信息。
 static void dump_tensor_attr(const char* model_tag, rknn_tensor_attr *attr)
 {
-    char dims_str[100];
-    char temp_str[100];
-    memset(dims_str, 0, sizeof(dims_str));
-    for (int i = 0; i < attr->n_dims; i++)
-    {
-        strcpy(temp_str, dims_str);
-        if (i == attr->n_dims - 1)
-        {
-            sprintf(dims_str, "%s%d", temp_str, attr->dims[i]);
+    char dims_str[100] = {0};                         /* ✅ 零初始化 */
+    int offset = 0;
+
+    for (uint32_t i = 0; i < attr->n_dims; i++) {     /* ✅ 无 sign-compare */
+        int n = snprintf(dims_str + offset,
+                         sizeof(dims_str) - (size_t)offset,
+                         (i == attr->n_dims - 1) ? "%u" : "%u, ",
+                         attr->dims[i]);              /* ✅ dims 是 uint32_t，用 %u */
+        if (n < 0 || (size_t)n >= sizeof(dims_str) - (size_t)offset) {
+            break;                                    /* ✅ 缓冲区满就停，不越界 */
         }
-        else
-        {
-            sprintf(dims_str, "%s%d, ", temp_str, attr->dims[i]);
-        }
+        offset += n;
     }
 
     LogInfo("%s: index=%d name=%s n_dims=%d dims=[%s] n_elems=%d size=%d fmt=%s type=%s qnt_type=%s zp=%d scale=%f",
-            model_tag, attr->index, attr->name, attr->n_dims, dims_str, attr->n_elems, attr->size, get_format_string(attr->fmt),
-            get_type_string(attr->type), get_qnt_type_string(attr->qnt_type), attr->zp, attr->scale);
+            model_tag, attr->index, attr->name, attr->n_dims, dims_str,
+            attr->n_elems, attr->size,
+            get_format_string(attr->fmt),
+            get_type_string(attr->type),
+            get_qnt_type_string(attr->qnt_type),
+            attr->zp, attr->scale);
 }
 
 // 加载 RKNN 模型文件并查询 IO tensor 属性。
