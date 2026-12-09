@@ -631,7 +631,9 @@ static int convert_image_rga(image_buffer_t* src_img, image_buffer_t* dst_img, i
         int imcolor = (int)(c | (c << 8) | (c << 16) | (c << 24));
         printf("fill dst image (x y w h)=(%d %d %d %d) with color=0x%x\n",
             dst_whole_rect.x, dst_whole_rect.y, dst_whole_rect.width, dst_whole_rect.height, imcolor);
-        ret_rga = imfill(rga_buf_dst, dst_whole_rect, imcolor);
+        //ret_rga = imfill(rga_buf_dst, dst_whole_rect, imcolor);
+        //追加参数1：sync同步标志，阻塞等待RGA硬件填充完成后再返回；填充完立刻在同一块dst buffer执行improcess贴图，必须同步避免画面错乱
+        ret_rga = imfill(rga_buf_dst, dst_whole_rect, imcolor,1); 
         if (ret_rga <= 0) {
             if (dst != NULL) {
                 size_t dst_size = get_image_size(dst_img);

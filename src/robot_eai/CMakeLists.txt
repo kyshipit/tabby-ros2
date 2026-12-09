@@ -145,7 +145,7 @@ rosidl_get_typesupport_target(cpp_typesupport_target "${PROJECT_NAME}" "rosidl_t
 target_link_libraries(robot_eai_app "${cpp_typesupport_target}")
 
 # ==========================================================================
-# 7. 测试（与 bringup 同风格）
+# 7. 测试
 # ==========================================================================
 if(BUILD_TESTING)
   find_package(ament_lint_auto REQUIRED)
