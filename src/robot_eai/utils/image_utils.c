@@ -52,98 +52,128 @@ static int image_file_filter(const struct dirent *entry)
 static int read_image_jpeg(const char* path, image_buffer_t* image)
 {
     FILE* jpegFile = NULL;
-    unsigned long jpegSize;
-    int flags = 0;
-    int width, height;
-    int origin_width, origin_height;
-    unsigned char* imgBuf = NULL;
     unsigned char* jpegBuf = NULL;
-    unsigned long size;
-    unsigned short orientation = 1;
-    struct timeval tv1, tv2;
+    unsigned long jpegSize = 0;
+    long size_long = 0;
+    tjhandle handle = NULL;
+    int width = 0, height = 0;
+    int origin_width = 0, origin_height = 0;
+    int subsample = 0, colorspace = 0;
+    int ret = 0;
 
+    /* ---------- 1. 打开文件 ---------- */
     if ((jpegFile = fopen(path, "rb")) == NULL) {
-        printf("open input file failure\n");
+        printf("open input file failure: %s\n", path);
+        return -1;                                    /* ✅ 不再继续 */
     }
-    if (fseek(jpegFile, 0, SEEK_END) < 0 || (size = ftell(jpegFile)) < 0 || fseek(jpegFile, 0, SEEK_SET) < 0) {
+
+    /* ---------- 2. 取文件大小（用 long 判断 ftell 错误） ---------- */
+    if (fseek(jpegFile, 0, SEEK_END) < 0 ||
+        (size_long = ftell(jpegFile)) < 0 ||          /* ✅ long 才能判 <0 */
+        fseek(jpegFile, 0, SEEK_SET) < 0) {
         printf("determining input file size failure\n");
+        fclose(jpegFile);
+        return -1;
     }
-    if (size == 0) {
-        printf("determining input file size, Input file contains no data\n");
+    if (size_long == 0) {
+        printf("input file contains no data\n");
+        fclose(jpegFile);
+        return -1;
     }
-    jpegSize = (unsigned long)size;
-    if ((jpegBuf = (unsigned char*)malloc(jpegSize * sizeof(unsigned char))) == NULL) {
-        printf("allocating JPEG buffer\n");
+    jpegSize = (unsigned long)size_long;              /* ✅ 校验后再转 */
+
+    /* ---------- 3. 读入整个 JPEG ---------- */
+    if ((jpegBuf = (unsigned char*)malloc(jpegSize)) == NULL) {
+        printf("allocating JPEG buffer failed (size=%lu)\n", jpegSize);
+        fclose(jpegFile);
+        return -1;
     }
     if (fread(jpegBuf, jpegSize, 1, jpegFile) < 1) {
-        printf("reading input file");
+        printf("reading input file failed\n");
+        free(jpegBuf);
+        fclose(jpegFile);
+        return -1;
     }
     fclose(jpegFile);
     jpegFile = NULL;
 
-    tjhandle handle = NULL;
-    int subsample, colorspace;
-    int padding = 1;
-    int ret = 0;
-
-    handle = tjInitDecompress();
-    ret = tjDecompressHeader3(handle, jpegBuf, size, &origin_width, &origin_height, &subsample, &colorspace);
-    if (ret < 0) {
-        printf("header file error, errorStr:%s, errorCode:%d\n", tjGetErrorStr(), tjGetErrorCode(handle));
+    /* ---------- 4. 初始化解码器 ---------- */
+    if ((handle = tjInitDecompress()) == NULL) {
+        printf("tjInitDecompress failed\n");
+        free(jpegBuf);
         return -1;
     }
 
-    // 对图像做裁剪16对齐，利于后续rga操作
-    int crop_width = origin_width / 16 * 16;
+    /* ---------- 5. 读 header（第一次，origin 尺寸） ---------- */
+    ret = tjDecompressHeader3(handle, jpegBuf, jpegSize,
+                              &origin_width, &origin_height, &subsample, &colorspace);
+    if (ret < 0) {
+        printf("header error: %s (code=%d)\n", tjGetErrorStr(), tjGetErrorCode(handle));
+        tjDestroy(handle);
+        free(jpegBuf);
+        return -1;                                    /* ✅ 清理后再返回 */
+    }
+
+    /* 原逻辑只用于打印，保留 */
+    int crop_width  = origin_width  / 16 * 16;
     int crop_height = origin_height / 16 * 16;
+    printf("origin size=%dx%d crop size=%dx%d\n",
+           origin_width, origin_height, crop_width, crop_height);
 
-    printf("origin size=%dx%d crop size=%dx%d\n", origin_width, origin_height, crop_width, crop_height);
-
-    // gettimeofday(&tv1, NULL);
-    ret = tjDecompressHeader3(handle, jpegBuf, size, &width, &height, &subsample, &colorspace);
+    /* ---------- 6. 读 header（第二次，实际解码尺寸） ---------- */
+    ret = tjDecompressHeader3(handle, jpegBuf, jpegSize,
+                              &width, &height, &subsample, &colorspace);
     if (ret < 0) {
-        printf("header file error, errorStr:%s, errorCode:%d\n", tjGetErrorStr(), tjGetErrorCode(handle));
-        return -1;
+        printf("header error: %s (code=%d)\n", tjGetErrorStr(), tjGetErrorCode(handle));
+        tjDestroy(handle);
+        free(jpegBuf);
+        return -1;                                    /* ✅ 清理后再返回 */
     }
-    printf("input image: %d x %d, subsampling: %s, colorspace: %s, orientation: %d\n", 
-            width, height, subsampName[subsample], colorspaceName[colorspace], orientation);
+    printf("input image: %d x %d, subsampling: %s, colorspace: %s\n",
+           width, height, subsampName[subsample], colorspaceName[colorspace]);
+
+    /* ---------- 7. 准备输出缓冲 ---------- */
     int sw_out_size = width * height * 3;
     unsigned char* sw_out_buf = image->virt_addr;
+    int need_free_out = 0;
     if (sw_out_buf == NULL) {
-        sw_out_buf = (unsigned char*)malloc(sw_out_size * sizeof(unsigned char));
-    }
-    if (sw_out_buf == NULL) {
-        printf("sw_out_buf is NULL\n");
-        goto out;
+        if ((sw_out_buf = (unsigned char*)malloc(sw_out_size)) == NULL) {
+            printf("sw_out_buf malloc failed\n");
+            tjDestroy(handle);
+            free(jpegBuf);
+            return -1;
+        }
+        need_free_out = 1;                            /* ✅ 标记：失败时要释放 */
     }
 
-    flags |= 0;
-
-    // 错误码为0时，表示警告，错误码为-1时表示错误
-    int pixelFormat = TJPF_RGB;
-    ret = tjDecompress2(handle, jpegBuf, size, sw_out_buf, width, 0, height, pixelFormat, flags);
-    // ret = tjDecompressToYUV2(handle, jpeg_buf, size, dst_buf, *width, padding, *height, flags);
-    if ((0 != tjGetErrorCode(handle)) && (ret < 0)) {
-        printf("error : decompress to yuv failed, errorStr:%s, errorCode:%d\n", tjGetErrorStr(),
-               tjGetErrorCode(handle));
-        goto out;
-    }
-    if ((0 == tjGetErrorCode(handle)) && (ret < 0)) {
-        printf("warning : errorStr:%s, errorCode:%d\n", tjGetErrorStr(), tjGetErrorCode(handle));
-    }
-    tjDestroy(handle);
-    // gettimeofday(&tv2, NULL);
-    // printf("decode time %ld ms\n", (tv2.tv_sec-tv1.tv_sec)*1000 + (tv2.tv_usec-tv1.tv_usec)/1000);
-
-    image->width = width;
-    image->height = height;
-    image->format = IMAGE_FORMAT_RGB888;
-    image->virt_addr = sw_out_buf;
-    image->size = sw_out_size;
-out:
-    if (jpegBuf) {
+    /* ---------- 8. 解码 ---------- */
+    ret = tjDecompress2(handle, jpegBuf, jpegSize, sw_out_buf,
+                        width, 0, height, TJPF_RGB, 0);
+    if (ret < 0 && tjGetErrorCode(handle) != 0) {
+        /* 真错误 */
+        printf("decompress to RGB failed: %s (code=%d)\n",
+               tjGetErrorStr(), tjGetErrorCode(handle));
+        if (need_free_out) free(sw_out_buf);          /* ✅ 外部 buffer 不 free */
+        tjDestroy(handle);
         free(jpegBuf);
+        return -1;                                    /* ✅ 原代码这里 return 0 是 bug */
     }
+    if (ret < 0 && tjGetErrorCode(handle) == 0) {
+        /* 警告，继续 */
+        printf("warning: %s (code=%d)\n", tjGetErrorStr(), tjGetErrorCode(handle));
+    }
+
+    tjDestroy(handle);
+    handle = NULL;
+
+    /* ---------- 9. 填充输出 ---------- */
+    image->width     = width;
+    image->height    = height;
+    image->format    = IMAGE_FORMAT_RGB888;
+    image->virt_addr = sw_out_buf;
+    image->size      = sw_out_size;
+
+    free(jpegBuf);
     return 0;
 }
 
