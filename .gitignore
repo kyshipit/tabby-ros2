@@ -3,8 +3,10 @@ bak/
 src/robot_eai/3rdparty/**
 !src/robot_eai/3rdparty/readme.md
 src/description/meshes/bases/
-src/lidar/LDlidar/
+src/lidar/ldlidar_ros2
 src/depend/
+src/bodyreader
+src/ros2_astra_camera
 src/navigation2-humble/
 src/slam/orb_slam_2_ros-ros2/
 src/slam/openslam_gmapping/
