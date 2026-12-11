@@ -43,7 +43,7 @@ def spawn_camera_nodes(context, *args, **kwargs):
         )
     elif camera_mode_.startswith('usb'):
         camera_launch = IncludeLaunchDescription(
-            PythonLaunchDescriptionSource(os.path.join(usbcam_launch_dir, 'demo.launch.py')),
+            PythonLaunchDescriptionSource(os.path.join(usbcam_launch_dir, 'usb_cam_launch.py')),
             launch_arguments={
                 'video_device': '/dev/RgbCam',
                 'params_file': os.path.join(
