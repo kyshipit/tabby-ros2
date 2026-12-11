@@ -13,7 +13,7 @@ ultrasonic_avoid: false
   # ldstl19p ldstl06nbj ldstl19n rplidar_c1  
   # lscx
 
-lidar_type: ls_M10P_uart     
+lidar_type: ls_N10Plus_uart
 
 # ls_M10/ls_N10系列单线雷达可修改内容
 x10:
@@ -34,4 +34,4 @@ imu_mode: stm32
 # 可选相机型号 对应填入camera_mode
   # astra  astra_pro   dabai_u3   gemini   usb
 
-camera_mode: astra_pro
+camera_mode: usb
