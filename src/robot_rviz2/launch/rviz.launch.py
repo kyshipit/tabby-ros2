@@ -7,7 +7,7 @@ from launch.substitutions import LaunchConfiguration
 
 
 def generate_launch_description():
-    package_dir = get_package_share_directory('robot_rviz')
+    package_dir = get_package_share_directory('robot_rviz2')
 
     rviz_config_file = LaunchConfiguration('rviz_config')
 
