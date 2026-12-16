@@ -46,9 +46,6 @@ def generate_launch_description():
             launch_arguments={'carto_slam': carto_slam,'robot_nav':robot_nav}.items(),            
     )                                                       
                            
-
-    
-
     car_mode_type = IncludeLaunchDescription(
         PythonLaunchDescriptionSource(
             os.path.join(launch_dir, 'robot_mode_description.launch.py')
