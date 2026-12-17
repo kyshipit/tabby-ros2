@@ -15,7 +15,7 @@ except ImportError:
     sys.exit(1)
 
 
-# main.cc 读取且无默认值的 key；与 runtime/config/default.yaml 结构对齐。
+# main.cc 读取且无默认值的 key；与 config/default.yaml 结构对齐。
 REQUIRED_KEYS: list[tuple[str, str]] = [
     ("model.type", "str"),
     ("model.yolo.path", "str"),

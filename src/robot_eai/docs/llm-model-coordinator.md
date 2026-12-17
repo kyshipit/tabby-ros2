@@ -13,11 +13,11 @@ Language: **English** | [中文](llm-model-coordinator.zh.md)
 
 | Module | Path |
 |--------|------|
-| RKLLM wrapper | [`adapters/llm/rkllm_session.*`](../runtime/adapters/llm/rkllm_session.cpp) |
-| Inference and queue | [`adapters/llm/llm_worker.*`](../runtime/adapters/llm/llm_worker.cpp) |
-| Face gate and session | [`platform/llm_greeting.*`](../runtime/platform/llm_greeting.cpp) |
-| Multi-slot per-frame policy | [`platform/model_coordinator.cpp`](../runtime/platform/model_coordinator.cpp) |
-| Terminal input | [`engine/pipeline.cpp`](../runtime/engine/pipeline.cpp) `PollTerminalPromptInput` |
+| RKLLM wrapper | [`adapters/llm/rkllm_session.*`](../adapters/llm/rkllm_session.cpp) |
+| Inference and queue | [`adapters/llm/llm_worker.*`](../adapters/llm/llm_worker.cpp) |
+| Face gate and session | [`platform/llm_greeting.*`](../platform/llm_greeting.cpp) |
+| Multi-slot per-frame policy | [`platform/model_coordinator.cpp`](../platform/model_coordinator.cpp) |
+| Terminal input | [`engine/pipeline.cpp`](../engine/pipeline.cpp) `PollTerminalPromptInput` |
 
 ---
 
@@ -27,7 +27,7 @@ Language: **English** | [中文](llm-model-coordinator.zh.md)
 |------|------|
 | Consistency | Same level as `adapters/yolo`, `scrfd`; linked into `edgeai_app` |
 | API | `rkllm_init` / **sync `rkllm_run`** / callbacks → `rkllm_session` |
-| Third party | `runtime/3rdparty/rkllm/`: `rkllm.h`, `librkllmrt.so`, `libgomp.so` |
+| Third party | `3rdparty/rkllm/`: `rkllm.h`, `librkllmrt.so`, `libgomp.so` |
 
 Adapter files: [adapters.md](adapters.md) § LLM.
 
@@ -235,7 +235,7 @@ LlmPromptSource: FaceAppear | FaceReenter | Microphone | Button | Command
 
 ## 8. Configuration
 
-See [`config/default.yaml`](../runtime/config/default.yaml):
+See [`config/default.yaml`](../config/default.yaml):
 
 ```yaml
 model:
@@ -286,8 +286,3 @@ Diagnostics on **stderr**; session on **stdout**.
 | [tts-melotts.md](tts-melotts.md) | TTS design and acceptance |
 | [adapters.md](adapters.md) § LLM | LLM adapter cheat sheet |
 | [troubleshooting.md](troubleshooting.md) | Zero boxes, wrong paths, exit/crash; TTS details in TTS doc |
-| [README.md](../README.md) | Documentation index |
-
----
-
-*Authoritative: `runtime/` code.*

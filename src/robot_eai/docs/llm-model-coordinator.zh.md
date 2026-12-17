@@ -13,11 +13,11 @@ Language: **中文** | [English](llm-model-coordinator.md)
 
 | 模块 | 路径 |
 |------|------|
-| RKLLM 封装 | [`adapters/llm/rkllm_session.*`](../runtime/adapters/llm/rkllm_session.cpp) |
-| 推理与排队 | [`adapters/llm/llm_worker.*`](../runtime/adapters/llm/llm_worker.cpp) |
-| 人脸门控与会话 | [`platform/llm_greeting.*`](../runtime/platform/llm_greeting.cpp) |
-| 多槽与每帧策略 | [`platform/model_coordinator.cpp`](../runtime/platform/model_coordinator.cpp) |
-| 终端输入 | [`engine/pipeline.cpp`](../runtime/engine/pipeline.cpp) `PollTerminalPromptInput` |
+| RKLLM 封装 | [`adapters/llm/rkllm_session.*`](../adapters/llm/rkllm_session.cpp) |
+| 推理与排队 | [`adapters/llm/llm_worker.*`](../adapters/llm/llm_worker.cpp) |
+| 人脸门控与会话 | [`platform/llm_greeting.*`](../platform/llm_greeting.cpp) |
+| 多槽与每帧策略 | [`platform/model_coordinator.cpp`](../platform/model_coordinator.cpp) |
+| 终端输入 | [`engine/pipeline.cpp`](../engine/pipeline.cpp) `PollTerminalPromptInput` |
 
 ---
 
@@ -27,7 +27,7 @@ Language: **中文** | [English](llm-model-coordinator.md)
 |----|------|
 | 一致性 | 与 `adapters/yolo`、`scrfd` 同级，统一编入 `edgeai_app` |
 | API | `rkllm_init` / **`rkllm_run`（同步）** / callback → `rkllm_session` |
-| 第三方 | `runtime/3rdparty/rkllm/`：`rkllm.h`、`librkllmrt.so`、`libgomp.so` |
+| 第三方 | `3rdparty/rkllm/`：`rkllm.h`、`librkllmrt.so`、`libgomp.so` |
 
 适配器文件与路径速览见 [adapters.zh.md](adapters.zh.md) § LLM。
 
@@ -233,7 +233,7 @@ LlmPromptSource: FaceAppear | FaceReenter | Microphone | Button | Command
 
 ## 8. 配置项
 
-见 [`config/default.yaml`](../runtime/config/default.yaml)：
+见 [`config/default.yaml`](../config/default.yaml)：
 
 ```yaml
 model:
@@ -285,8 +285,5 @@ model:
 | [tts-melotts.zh.md](tts-melotts.zh.md) | TTS/语音对话设计与验收 |
 | [adapters.zh.md](adapters.zh.md) § LLM | LLM 适配器速览 |
 | [troubleshooting.zh.md](troubleshooting.zh.md) | 0 框、路径错、退出/崩溃；TTS 细节见 TTS 专文 |
-| [README.zh.md](../README.zh.md) | Edge AI Runtime 文档索引 |
 
----
 
-*以 `runtime/` 代码为准。*

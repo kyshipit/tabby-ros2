@@ -2,7 +2,7 @@ Language: **中文** | [English](tts-melotts.md)
 
 # TTS 与语音对话体验设计
 
-> **唯一 TTS 设计与验收文档**。实现代码：`runtime/voice/`（编排）+ `runtime/adapters/melotts/`（模型）；配置：`runtime/config/default.yaml` → `model.tts`（启动时仍要求 `model.llm.enabled: true`）。
+> **唯一 TTS 设计与验收文档**。实现代码：`voice/`（编排）+ `adapters/melotts/`（模型）；配置：`config/default.yaml` → `model.tts`（启动时仍要求 `model.llm.enabled: true`）。
 
 ---
 
@@ -205,7 +205,7 @@ TTS 活跃 + 人脸对话 Active/Grace → 跳过 **yolo inference only**；scrf
 
 ## 12. 配置
 
-见 [`default.yaml`](../runtime/config/default.yaml) → `model.tts`。
+见 [`default.yaml`](../config/default.yaml) → `model.tts`。
 
 | 字段 | 说明 |
 |------|------|
@@ -249,7 +249,3 @@ TTS 活跃 + 人脸对话 Active/Grace → 跳过 **yolo inference only**；scrf
 | 整句被裁没 | merge 后 RMS 找起音裁到第二句 | 已回退；仅 per-chunk 绝对静音 trim |
 
 平台摘要：[architecture-and-runtime.zh.md](architecture-and-runtime.zh.md) §8。
-
----
-
-*若与代码不一致，以 `runtime/` 为准；验收以本文 §2 为准。*

@@ -2,7 +2,7 @@
 
 - https://github.com/airockchip/rknn-toolkit2 SDK包内会包含其完整资料
 
-- 或从 https://github.com/kyshipit/eai-rk3588/tree/main/runtime/3rdparty 完整目录下载
+- 或从 https://github.com/kyshipit/eai-rk3588/tree/main/3rdparty 完整目录下载
 
 | 子目录/组件              | 用途说明                                                     | 官方/主要下载地址                                            |
 | :----------------------- | :----------------------------------------------------------- | :----------------------------------------------------------- |
