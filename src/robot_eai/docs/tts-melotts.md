@@ -2,7 +2,7 @@ Language: **English** | [中文](tts-melotts.zh.md)
 
 # TTS and voice dialogue design
 
-> **Sole TTS design and acceptance document**. Code: `runtime/voice/` + `runtime/adapters/melotts/`; config: `runtime/config/default.yaml` → `model.tts` (requires `model.llm.enabled: true` at startup).
+> **Sole TTS design and acceptance document**. Code: `voice/` + `adapters/melotts/`; config: `config/default.yaml` → `model.tts` (requires `model.llm.enabled: true` at startup).
 
 ---
 
@@ -195,7 +195,7 @@ TTS active + face dialogue → skip yolo infer only; scrfd and Grace/Locked unch
 
 ## 12. Configuration
 
-See [`default.yaml`](../runtime/config/default.yaml) → `model.tts`.
+See [`default.yaml`](../config/default.yaml) → `model.tts`.
 
 | Field | Meaning |
 |-------|---------|

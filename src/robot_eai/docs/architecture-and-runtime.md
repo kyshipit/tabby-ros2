@@ -4,15 +4,14 @@ Language: **English** | [中文](architecture-and-runtime.zh.md)
 
 > **Edge AI Runtime** platform doc on RK3588: layers, slots, startup/runtime order, design trade-offs.  
 > **Reference app**: face detection + dialogue + TTS under `default.yaml` (not the only product shape).  
-> Module detail and acceptance: topic docs in [README.md](../README.md); implementation: `runtime/` code.
 
 ---
 
 ## 1. Scope, boundaries, reference timeline
 
-**Platform**: `edgeai_app` + `runtime/` + `config/default.yaml` + `adapters/` plugins. New vision slots, coordinator scenes, or logic side paths (`LlmWorker` / `TtsWorker`) **do not** require Pipeline core changes.
+**Platform**: `edgeai_app` + `config/default.yaml` + `adapters/` plugins. New vision slots, coordinator scenes, or logic side paths (`LlmWorker` / `TtsWorker`) **do not** require Pipeline core changes.
 
-![Edge AI Runtime architecture](../assets/architecture.svg)
+![Edge AI Runtime architecture](assets/architecture.svg)
 
 *Solid: frames/data; dashed: config and person/face signals. TTS modules: [tts-melotts.md](tts-melotts.md) §3–4; startup and threads: this doc §5–6.*
 
@@ -36,24 +35,23 @@ Security-only products: disable `model.llm` or change slot policy; reuse the ker
 ## 2. Layers, layout, principles
 
 ```text
-runtime/
 ├── app/          # main, ConfigParser
 ├── engine/       # Pipeline, IModelAdapter, queues
 ├── platform/     # ModelCoordinator, LlmGreeting
 ├── adapters/     # yolo, scrfd, llm, tts
 ├── capture/ display/
 ├── config/default.yaml   # sole default config (main does not fallback)
-├── utils/, 3rdparty/    # do not edit
+├── utils/, 3rdparty/     # Third-party libraries, utility functions
 ```
 
 
 | Layer             | Directory                             | Role                                                                 |
 | ----------------- | ------------------------------------- | -------------------------------------------------------------------- |
-| Entry             | `runtime/app/`                        | Load YAML; start Pipeline and ModelCoordinator                       |
-| Capture / display | `runtime/capture/` `runtime/display/` | Frames, rotation, overlays, OpenCV preview                           |
-| Engine            | `runtime/engine/`                     | Pipeline, queues; preprocess → infer → postprocess; main-thread display and stdin |
-| Policy            | `runtime/platform/`                   | Scene switching, face gate, auto greeting                            |
-| Models            | `runtime/adapters/`                   | yolo / scrfd / llm / tts plugins, enabled on demand                  |
+| Entry             | `app/`                        | Load YAML; start Pipeline and ModelCoordinator                       |
+| Capture / display | `capture/` `display/` | Frames, rotation, overlays, OpenCV preview                           |
+| Engine            | `engine/`                     | Pipeline, queues; preprocess → infer → postprocess; main-thread display and stdin |
+| Policy            | `platform/`                   | Scene switching, face gate, auto greeting                            |
+| Models            | `adapters/`                   | yolo / scrfd / llm / tts plugins, enabled on demand                  |
 
 
 - Vision: **per frame** `Preprocess → Inference → Postprocess` (`RunEnabledSlots`).
@@ -138,8 +136,7 @@ sequenceDiagram
 | 7    | `Run()` → `LogStartupHint()` one `SYS>`; exit via `Shutdown`           |
 
 
-`SYS>` and Failed/Ready text: [llm-model-coordinator.md](llm-model-coordinator.md) §5. Entry: [`app/main.cc`](../runtime/app/main.cc), [`pipeline.cpp`](../runtime/engine/pipeline.cpp).
-
+`SYS>` and Failed/Ready text: [llm-model-coordinator.md](llm-model-coordinator.md) §5.
 ---
 
 ## 6. Runtime: Pipeline, threads, shutdown
@@ -207,10 +204,4 @@ Notes: `UpdateAfterFrame` before draw; suppress YOLO person boxes when yolo+scrf
 | `input.show_window`                                            | Preview window      |
 
 
-Full comments: [`runtime/config/default.yaml`](../runtime/config/default.yaml).
-
-## 10. Related docs
-
-Reading order and index: **[README.md](../README.md)**.
-
-*On conflict with topic docs, code wins.*
+Full comments: [`config/default.yaml`](../config/default.yaml).

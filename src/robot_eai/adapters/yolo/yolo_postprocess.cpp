@@ -16,7 +16,6 @@
  * yolo_postprocess.cpp
  *
  * YOLOv5 三尺度解码与 NMS（检测/NMS/标签）；仅由 YoloAdapter 调用。
- * 修改检测逻辑时只维护 adapters/yolo/ 下本文件，勿引用已移除的 runtime/cpp/。
  */
 
 #include "yolo_postprocess.h"
