@@ -1,7 +1,7 @@
 # SPDX-License-Identifier: MIT
 # SPDX-FileCopyrightText: 2026 kyshipit
 
-# runtime/config/default.yaml
+# config/default.yaml
 # 说明：
 # - 本文件为运行时唯一默认配置来源，main.cc 不再兜底默认值。
 # - 修改后请确保类型正确：布尔用 true/false，整数不要加引号。
