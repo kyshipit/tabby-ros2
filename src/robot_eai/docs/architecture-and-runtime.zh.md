@@ -4,15 +4,14 @@ Language: **中文** | [English](architecture-and-runtime.md)
 
 > **Edge AI Runtime** 在 RK3588 上的平台主文档：分层、槽关系、启动/运行时顺序、设计取舍。  
 > **参考应用**：`default.yaml` 下的人脸检测 + 对话 + TTS（非唯一形态）。  
-> 单模块细节与验收见 [README.zh.md](../README.zh.md) 所列专文；实现以 `runtime/` 代码为准。
 
 ---
 
 ## 1. 定位、边界与参考应用时间线
 
-**平台**：`edgeai_app` + `runtime/` + `config/default.yaml` + `adapters/` 插件。扩展视觉槽、协调器场景或逻辑旁路（`LlmWorker` / `TtsWorker`）**不必**改 Pipeline 内核。
+**平台**：`edgeai_app` + `config/default.yaml` + `adapters/` 插件。扩展视觉槽、协调器场景或逻辑旁路（`LlmWorker` / `TtsWorker`）**不必**改 Pipeline 内核。
 
-![Edge AI Runtime 架构](../assets/architecture_cn.svg)
+![Edge AI Runtime 架构](assets/architecture_cn.svg)
 
 *实线：帧/数据；虚线：配置与 person/face 信号。TTS 模块细节见 [tts-melotts.zh.md](tts-melotts.zh.md) §3–4；启动与线程见本文 §5–6。*
 
@@ -36,7 +35,6 @@ Language: **中文** | [English](architecture-and-runtime.md)
 ## 2. 分层、目录与核心原则
 
 ```text
-runtime/
 ├── app/          # main、ConfigParser、console_ui（参考应用 YOU>）
 ├── engine/       # Pipeline、IModelAdapter、队列（纯调度框架）
 ├── platform/     # ModelCoordinator、LlmGreeting
@@ -44,17 +42,17 @@ runtime/
 ├── voice/        # TTS 编排、voice_reply_bridge
 ├── capture/ display/
 ├── config/default.yaml   # 唯一默认配置源（main 不兜底）
-├── utils/、3rdparty/     # 勿改
+├── utils/、3rdparty/     # 第三方库、辅助工具函数
 ```
 
 
 | 层       | 目录                                    | 职责                                                                 |
 | ------- | ------------------------------------- | ------------------------------------------------------------------ |
-| 入口      | `runtime/app/`                        | 读 YAML，装配 ConsoleUi / 门控 / Pipeline                             |
-| 采集 / 显示 | `runtime/capture/` `runtime/display/` | 采帧、旋转、画框、OpenCV 预览                                               |
-| 引擎      | `runtime/engine/`                     | Pipeline、队列；Preprocess → Inference → Postprocess（**不含** stdin/对话业务） |
-| 策略      | `runtime/platform/`                   | 视觉槽启停、场景去抖、YOLO 降帧、人脸门控                                        |
-| 模型      | `runtime/adapters/` `runtime/voice/`  | 视觉：`IModelAdapter`；LLM/Melo；出声编排 |
+| 入口      | `app/`                        | 读 YAML，装配 ConsoleUi / 门控 / Pipeline                             |
+| 采集 / 显示 | `capture/` `display/` | 采帧、旋转、画框、OpenCV 预览                                               |
+| 引擎      | `engine/`                     | Pipeline、队列；Preprocess → Inference → Postprocess（**不含** stdin/对话业务） |
+| 策略      | `platform/`                   | 视觉槽启停、场景去抖、YOLO 降帧、人脸门控                                        |
+| 模型      | `adapters/` `voice/`  | 视觉：`IModelAdapter`；LLM/Melo；出声编排 |
 
 
 - 视觉：**每帧** `Preprocess → Inference → Postprocess`（`RunEnabledSlots`）。
@@ -138,8 +136,7 @@ sequenceDiagram
 | 5–6 | Pipeline：摄像头 → `Init(yolo)` → scrfd 预热入 warm 池                    |
 | 7   | `Run()`；`main` 调 `LogStartupHint()`；退出 `Shutdown`              |
 
-
-`SYS>` 与 Failed/Ready 文案详见 [llm-model-coordinator.zh.md](llm-model-coordinator.zh.md) §5。入口：`[app/main.cc](../runtime/app/main.cc)`、`[pipeline.cpp](../runtime/engine/pipeline.cpp)`。
+`SYS>` 与 Failed/Ready 文案详见 [llm-model-coordinator.zh.md](llm-model-coordinator.zh.md) §5。
 
 ---
 
@@ -207,13 +204,4 @@ flowchart LR
 | `model.tts.enabled`、`model.tts.qos.*`（含 `yolo_infer_stride`）、`model.tts.planner.*`   | 语音、YOLO 降帧与开播缓冲 |
 | `input.show_window`                                           | 预览窗     |
 
-
-完整注释见 `[runtime/config/default.yaml](../runtime/config/default.yaml)`。
-
----
-
-## 10. 相关文档
-
-阅读顺序与索引见 **[README.zh.md](../README.zh.md)**。
-
-*与专文冲突时以代码为准。*
+完整注释见 [`config/default.yaml`](../config/default.yaml)。
