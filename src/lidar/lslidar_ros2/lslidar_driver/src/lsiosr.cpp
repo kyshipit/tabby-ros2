@@ -204,13 +204,25 @@ namespace lslidar_driver {
 		int count_2 = 0;
 
 		while (count < 1) {
-			count = read(&packet->data[count], 1);
+			//count = read(&packet->data[count], 1);
+            // 固定写 data[0]，避免 read 返回 -1 时 count 变负导致 data[-1] 越界
+            count = read(&packet->data[0], 1);
+            // read 出错直接返回，防止死循环
+            if (count < 0) return -1;
+            // read 超时返回 0，交给 poll() 重试，避免死循环
+            if (count == 0) return 0;
 		}
 		if (packet->data[0] != 0xA5) return 0;
 
 		while (count_2 < 1) {
-			count_2 = read(&packet->data[count], 1);
-			if (count_2 > 0) count += count_2;
+			//count_2 = read(&packet->data[count], 1);
+			//if (count_2 > 0) count += count_2;
+            count_2 = read(&packet->data[count], 1);
+            // read 出错直接返回，避免 count_2 为负后继续循环
+            if (count_2 < 0) return -1;
+            // read 超时返回 0，交给 poll() 重试，避免死循环
+            if (count_2 == 0) return 0;
+            if (count_2 > 0) count += count_2;
 		}
 		if (packet->data[1] != 0x5A) return 0;
 
@@ -229,11 +241,14 @@ namespace lslidar_driver {
 
 		count_2 = 0;
 		while (count < packet_length) {
+            // 保持一次读剩余字节，不要改成逐字节读，避免 460800 下频繁 poll 丢字节
 			count_2 = read(&packet->data[count], packet_length - count);
 			if (count_2 < 0) {
 				return -1;
 			}
-			count += count_2;
+            // read 超时返回 0，如果不返回会 count += 0 无限循环
+            if (count_2 == 0) return 0;
+            count += count_2;
 		}
 
 		return count;
