@@ -737,9 +737,8 @@ namespace lslidar_driver {
         }
         
         if (computed_crc != packet->data[packet_size - 1]) {
-            LS_WARN << "CRC check failed (lowercase): calculated: " << std::hex << std::setw(2) << std::setfill('0') << computed_crc
-                    << ", received: " << std::hex << std::setw(2) << std::setfill('0') << packet->data[packet_size - 1] << LS_END;
-            LS_WARN << "Abandon the current data packet." << LS_END;
+            << std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(computed_crc) << ", received: "
+            << std::hex << std::setw(2) << std::setfill('0') << static_cast<int>(packet->data[packet_size - 1]) << std::dec << LS_END;
 
             return false;
         }
