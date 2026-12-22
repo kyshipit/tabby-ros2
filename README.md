@@ -2,7 +2,7 @@
 
 # ROS2 Ackermann Robot Autonomous Navigation System
 
-An Ackermann robot project based on ROS2 Humble, including chassis driver, sensor bringup, SLAM mapping, automatic relocalization, Nav2 navigation, RTAB-Map, and RViz visualization.
+An Ackermann robot project based on ROS2 Humble, including chassis driver, sensor bringup, SLAM mapping, Nav2 navigation, and RViz visualization.
 
 Hardware: RK3588/RK3588S host + STM32 C30D Ackermann controller, N10P LiDAR, C70 USB camera.
 
@@ -11,7 +11,8 @@ Hardware: RK3588/RK3588S host + STM32 C30D Ackermann controller, N10P LiDAR, C70
 ```bash
 sudo apt install ros-humble-navigation2 ros-humble-nav2-bringup
 sudo apt install ros-humble-slam-toolbox ros-humble-cartographer-ros
-sudo apt install ros-humble-rtabmap-ros ros-humble-usb-cam
+sudo apt install ros-humble-slam-gmapping ros-humble-robot-localization
+sudo apt install ros-humble-usb-cam ros-humble-rtabmap-ros
 rosdep install --from-paths src --ignore-src -r -y
 ```
 
@@ -33,37 +34,13 @@ source install/setup.bash
 Build only the application packages:
 
 ```bash
-colcon build --symlink-install --packages-select bringup robot_nav2 robot_rtab robot_rviz2 robot_keyboard robot_msgs auto_relocalization nav2_waypoint_cycle
+colcon build --symlink-install --packages-select \
+  bringup description robot_nav2 robot_rtab robot_rviz2 \
+  robot_keyboard robot_msgs auto_relocalization nav2_waypoint_cycle \
+  slam_toolbox_config cartographer_config
 ```
 
 ## Run
-
-### One-Command Mapping
-
-```bash
-ros2 launch robot_nav2 slam_launch.py
-```
-
-### One-Command Navigation
-
-```bash
-ros2 launch robot_nav2 nav2.launch.py
-```
-
-These launch files already start the chassis, LiDAR, camera, and corresponding algorithm nodes. There is no need to start `bringup`, `lidar`, or `camera` manually beforehand.
-
-### Save Map
-
-```bash
-ros2 launch robot_nav2 save_map.launch.py
-```
-
-The map is saved to:
-
-```text
-install/robot_nav2/share/robot_nav2/map/MAP.pgm
-install/robot_nav2/share/robot_nav2/map/MAP.yaml
-```
 
 ### Standalone Chassis and Sensor Debug
 
@@ -79,68 +56,50 @@ ros2 launch bringup camera.launch.py
 ros2 run robot_keyboard robot_keyboard
 ```
 
-### Standalone SLAM
+### Mapping
+
+Each of the mapping launch files below already starts the chassis and LiDAR:
+
+gmapping:
+```bash
+ros2 launch slam_gmapping slam_gmapping.launch.py
+```
 
 slam_toolbox:
-
 ```bash
 ros2 launch slam_toolbox_config online_async_launch.py
 ```
 
 Cartographer:
-
 ```bash
 ros2 launch cartographer_config cartographer.launch.py
 ```
 
-### Automatic Relocalization
+### Save Map
 
 ```bash
-ros2 run auto_relocalization simple_relocalization
+ros2 launch robot_nav2 save_map.launch.py
 ```
 
-### RTAB-Map
-
-Visual + LiDAR mapping:
-
-```bash
-ros2 launch robot_rtab slam_rtab.launch.py
+The map is saved by default to:
+```text
+install/robot_nav2/share/robot_nav2/map/MAP.pgm
+install/robot_nav2/share/robot_nav2/map/MAP.yaml
 ```
 
-Localization and navigation:
+
+### Navigation
+
+Complete mapping and save the map before navigating:
 
 ```bash
-ros2 launch robot_rtab rtabmap_localization.launch.py
-ros2 launch robot_rtab nav2_rtab.launch.py
-```
-
-Pure visual mode requires a depth camera:
-
-```bash
-ros2 launch robot_rtab slam_rtab_pure3d.launch.py
-ros2 launch robot_rtab nav2_rtab_pure3d.launch.py
-```
-
-### RViz2 Visualization
-
-```bash
+ros2 launch robot_nav2 nav2.launch.py
 ros2 launch robot_rviz2 rviz.launch.py
-ros2 launch robot_rviz2 rtabmapviz.launch.py
 ```
 
-### Human Skeleton and Following
+`nav2.launch.py` already includes the chassis, LiDAR, and Nav2 nodes, so there is no need to start `bringup` or `lidar` manually.
 
-Requires an Astra/depth camera and OpenNI driver:
-
-```bash
-ros2 launch bodyreader bodyinteraction.launch.py
-ros2 launch bodyreader bodyfollow.launch.py
-ros2 launch bodyreader final.launch.py
-```
-
-### Vision, Speech, and LLM
-
-See `src/robot_eai/docs/`.
+![Nav2 Navigation](docs/nav2_navigation.png)
 
 
 ## Directory Structure
@@ -169,6 +128,3 @@ src/
 Third-party libraries and model files for `robot_eai` are described in `src/robot_eai/3rdparty/readme.md`. Large files such as `model/` are not committed to the repository.
 
 `depend/`, `navigation2-humble/`, `ros2_astra_camera/`, and `usb_cam-ros2/` are third-party dependencies or optional source packages; fetch them separately or install via apt/rosdep.
-
-
-
