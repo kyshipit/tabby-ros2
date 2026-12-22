@@ -107,7 +107,11 @@ def get_key(settings):
     tty.setraw(sys.stdin.fileno())
     rlist, _, _ = select.select([sys.stdin], [], [], 0.1)
     if rlist:
-        key = sys.stdin.read(1)
+        # 先清空缓冲区里积压的按键重复字符（长按所致），
+        # 只取最新一次按键状态，避免过期的重复键干扰后续判定
+        while rlist:
+            key = sys.stdin.read(1)
+            rlist, _, _ = select.select([sys.stdin], [], [], 0)
     else:
         key = ''
 
