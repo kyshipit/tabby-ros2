@@ -178,7 +178,7 @@ int main(int argc, char** argv) {
         // ==============================================================
         // ★ 唯一新增：ROS2 初始化
         // ==============================================================
-        eai::ros_bridge::RosBridge ros_bridge(argc, argv, "eai_detector");
+        eai::ros_bridge::RosBridge ros_bridge(argc, argv, "robot_eai");
 
         ModelCoordinator coordinator;
         coordinator.SetSlotOptions(yolo_always_on);
@@ -351,6 +351,8 @@ int main(int argc, char** argv) {
         });
 
         pipeline.SetIdleHandler([&]() {
+            // 处理 /eai/user_prompt 等 ROS 订阅回调。
+            ros_bridge.Poll();
             if (show_window && display) {
                 const int key = display->PollKey(1);
                 if (key == 27) {  // ESC → 退出。

@@ -14,7 +14,7 @@ set(CMAKE_CXX_STANDARD_REQUIRED ON)
 #  add_compile_options(-Wall -Wextra -Wpedantic)
 #endif()
 
-# 目标平台（保留 robot_eai 特有逻辑）
+# 目标平台（3rdparty / utils 子项目按 TARGET_SOC 选择库路径与编译宏）
 if(NOT DEFINED TARGET_SOC)
   set(TARGET_SOC "rk3588")
   message(STATUS "robot_eai: TARGET_SOC default rk3588")
@@ -31,7 +31,7 @@ find_package(std_msgs REQUIRED)
 find_package(ament_index_cpp REQUIRED)
 find_package(Threads REQUIRED)
 
-# OpenCV：板端系统安装，走标准 find_package（替代原硬编码 sysroot 路径）
+# OpenCV：板端系统安装，走标准 find_package
 find_package(OpenCV REQUIRED COMPONENTS
   core flann videoio video highgui imgcodecs imgproc dnn)
 
@@ -122,7 +122,7 @@ target_include_directories(robot_eai_app PRIVATE
   ${OpenCV_INCLUDE_DIRS}
 )
 
-# ROS 依赖（与 bringup 同风格）
+# ROS 依赖
 ament_target_dependencies(robot_eai_app
   rclcpp
   std_msgs
@@ -179,6 +179,7 @@ install(FILES
 
 file(GLOB CONFIG_FILES "${CMAKE_CURRENT_SOURCE_DIR}/config/*.yaml")
 install(FILES ${CONFIG_FILES} DESTINATION share/${PROJECT_NAME}/config)
+install(DIRECTORY launch DESTINATION share/${PROJECT_NAME})
 
 ament_export_dependencies(rosidl_default_runtime)
 ament_package()

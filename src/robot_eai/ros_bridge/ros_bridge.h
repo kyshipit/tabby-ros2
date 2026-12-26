@@ -8,7 +8,7 @@
  * Pipeline 的 PostTaskHandler 回调使用。
  *
  * 使用方式（在 main 中）：
- *   RosBridge bridge(argc, argv, "eai_detector");
+ *   RosBridge bridge(argc, argv, "robot_eai");
  *   pipeline.SetPostTaskHandler([&](InferenceTask& task) {
  *       bridge.PublishTask(task);   // ROS 发布
  *       // ... 其他处理（显示、门控等）
@@ -40,8 +40,8 @@ class RosBridge {
 public:
     // 构造时初始化 ROS2 节点和发布者。
     // @param argc, argv  来自 main 的命令行参数。
-    // @param node_name    ROS2 节点名，默认 "eai_detector"。
-    RosBridge(int argc, char** argv, const std::string& node_name = "eai_detector");
+    // @param node_name    ROS2 节点名，默认 "robot_eai"。
+    RosBridge(int argc, char** argv, const std::string& node_name = "robot_eai");
 
     ~RosBridge();
 
@@ -51,6 +51,10 @@ public:
     //   /eai/detections/yolo  — YOLO 检测结果
     //   /eai/detections/scrfd — SCRFD 人脸检测结果
     void PublishTask(const InferenceTask& task);
+
+    // 处理挂起的 ROS 回调（订阅消息等）。需在流水线空闲循环中周期调用，
+    // 否则 /eai/user_prompt 的订阅回调不会触发。
+    void Poll();
 
     // 兼容旧接口：安装自身到 Pipeline（仅适用于纯无头模式，不需要其他 PostTaskHandler）。
     void Install(Pipeline& pipeline);

@@ -58,6 +58,13 @@ public:
                 node_name.c_str());
     }
 
+    void Poll() {
+        if (!rclcpp::ok()) {
+            return;
+        }
+        rclcpp::spin_some(node_);
+    }
+
     ~Impl() {
         if (rclcpp::ok()) {
             LogInfo("RosBridge: shutting down");
@@ -121,6 +128,10 @@ RosBridge::~RosBridge() = default;
 
 void RosBridge::PublishTask(const InferenceTask& task) {
     impl_->PublishTask(task);
+}
+
+void RosBridge::Poll() {
+    impl_->Poll();
 }
 
 void RosBridge::Install(Pipeline& pipeline) {
