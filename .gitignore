@@ -12,8 +12,6 @@ src/usb_cam-ros2/
 src/ros2_astra_camera
 src/navigation2-humble/
 src/slam/orb_slam_2_ros-ros2/
-src/slam/openslam_gmapping/
-src/slam/slam_gmapping/
 src/bodyreader
 
 # 屏蔽编译产物
