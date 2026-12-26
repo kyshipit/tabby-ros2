@@ -107,14 +107,12 @@ ros2 launch robot_rviz2 rviz.launch.py
 ```text
 src/
 ├── auto_relocalization/   # LiDAR map-based automatic relocalization
-├── bodyreader/            # Human skeleton recognition, posture control and following (depth camera required)
 ├── bringup/               # Chassis serial driver, IMU, EKF and sensor bringup
 ├── depend/                # Basic dependencies such as serial and ackermann_msgs
 ├── description/           # Ackermann robot URDF and STL meshes
 ├── lidar/                 # N10P LiDAR driver
 ├── nav2_waypoint_cycle/   # Waypoint cycle navigation
 ├── navigation2-humble/    # Navigation2 source dependency
-├── robot_eai/             # RK3588 vision detection, speech and LLM inference
 ├── robot_keyboard/        # Keyboard teleoperation
 ├── robot_msgs/            # Custom chassis messages
 ├── robot_nav2/            # Nav2 navigation, mapping, maps and robot parameters
@@ -124,7 +122,3 @@ src/
 ├── slam/                  # Cartographer and slam_toolbox configs
 └── usb_cam-ros2/          # USB camera driver (optional, or apt install)
 ```
-
-Third-party libraries and model files for `robot_eai` are described in `src/robot_eai/3rdparty/readme.md`. Large files such as `model/` are not committed to the repository.
-
-`depend/`, `navigation2-humble/`, `ros2_astra_camera/`, and `usb_cam-ros2/` are third-party dependencies or optional source packages; fetch them separately or install via apt/rosdep.

@@ -7,7 +7,7 @@ src/robot_eai/3rdparty/opencv/opencv-linux-aarch64/share/
 
 src/description/meshes/bases/
 src/lidar/ldlidar_ros2
-src/depend/
+src/depend/ackermann_msgs-ros2
 src/usb_cam-ros2/
 src/ros2_astra_camera
 src/navigation2-humble/
