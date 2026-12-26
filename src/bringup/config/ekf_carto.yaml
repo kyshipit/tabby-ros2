@@ -20,7 +20,7 @@ carto_ekf_filter_node:
         debug: false               #是否开启“调试模式”，让 EKF 把所有运行日志写入文件。
         debug_out_file: /tmp/debug/file.txt #指定调试输出文件的路径（仅在debug: true时生效）。
 
-        publish_tf: false  # 是否发布 odom → base_link 的 tf 转换
+        publish_tf: true    # 是否发布 odom → base_link 的 tf 转换
         publish_acceleration: false  # 是否发布线加速度话题/accel/filtered（一般不需要）
 
         # -------------------------------
