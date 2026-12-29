@@ -4,7 +4,6 @@ src/robot_eai/3rdparty/opencv/opencv-android-sdk-build/
 src/robot_eai/3rdparty/opencv/opencv-linux-armhf/
 src/robot_eai/3rdparty/opencv/opencv-linux-aarch64/share/
 !src/robot_eai/3rdparty/readme.md
-
 src/description/meshes/bases/
 src/lidar/ldlidar_ros2
 src/depend/ackermann_msgs-ros2
